@@ -1,0 +1,22 @@
+# أي push فيه DreamsCafe-Setup.exe جديد → Release باسم الإصدار اللي في VERSION
+# (ده اللي رابط «تحديث البرنامج» في الكاشير بيفتحه: releases/latest/download/DreamsCafe-Setup.exe)
+name: Release installer
+on:
+  push:
+    branches: [main]
+    paths: ['DreamsCafe-Setup.exe', 'VERSION']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(tr -d '[:space:]' < VERSION)"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v موجود"; exit 0; fi
+          gh release create "v$v" DreamsCafe-Setup.exe --title "Dreams Cafe Cashier $v" --notes "ملف التثبيت — الإصدار $v" --latest
